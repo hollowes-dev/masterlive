@@ -1,8 +1,8 @@
 {
- "version": "7.9.1",
+ "version": "7.9.2",
  "shell": 1,
- "notes": "Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.\nVUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas.",
+ "notes": "VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.\nCores dos faders: Master em roxo e faixas em vermelho.",
  "files": {
-  "index.html": "befd107389618f9fba887a4f65dc56dbb536fb0e0c54e219b37412e120be6c16"
+  "index.html": "b9690233c73acd490c1442d6024bcaedee6fb2ddff70e6a21889110480882c99"
  }
 }
