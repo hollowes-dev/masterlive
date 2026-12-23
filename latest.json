@@ -1,8 +1,8 @@
 {
  "version": "7.8.0",
  "shell": 1,
- "notes": "Atualização automática: o app procura versões novas sozinho, baixa em segundo plano e avisa quando está pronta. Nada muda no meio de um show: a versão nova só entra quando você reinicia o app.\nTela de novidades: ao abrir uma versão nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.\nConfigurações > Atualizações: endereço do servidor, verificação automática e o botão Verificar agora.\nCorrigido: textos sobrepostos em Configurações > Pads: WAV por nota.",
+ "notes": "Atualização automática: quando existe uma versão nova, o app avisa e você toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre já na versão nova. Se uma música estiver tocando, espera ela parar.\nTela de novidades: ao abrir uma versão nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.\nConfigurações > Atualizações: endereço do servidor, verificação automática e o botão Verificar agora.\nCorrigido: textos sobrepostos em Configurações > Pads: WAV por nota.",
  "files": {
-  "index.html": "f68d6c9f080f844a6d9907a2bff53a6bf9df801cedb5a11bd2c6e21c3da3af39"
+  "index.html": "28be962c9f5dbaf1ccde8950805a41eabd37beda217f58b3cd944969ee03a2cf"
  }
 }

@@ -1124,7 +1124,7 @@ const rem=mk('section');rem.id='rem';rem.innerHTML='<h2>Controle remoto (iPhone)
 
 // ===== v7.8: atualiza\u00e7\u00e3o remota e novidades =====
 const ML_VERSION='7.8.0';
-const CHANGELOG=/*CHANGELOG*/[{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: o app procura vers\u00f5es novas sozinho, baixa em segundo plano e avisa quando est\u00e1 pronta. Nada muda no meio de um show: a vers\u00e3o nova s\u00f3 entra quando voc\u00ea reinicia o app.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
+const CHANGELOG=/*CHANGELOG*/[{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
 (()=>{
   const css=document.createElement('style');css.textContent=`
 #nov{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:#000b;backdrop-filter:blur(5px)}
@@ -1170,39 +1170,47 @@ const CHANGELOG=/*CHANGELOG*/[{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7
   // ----- atualiza\u00e7\u00e3o remota (s\u00f3 no app para Mac) -----
   const U=window.updater;
   const sec=mk('section');sec.id='upd';
-  sec.innerHTML='<h2>Atualiza\u00e7\u00f5es</h2><div id="updv"></div>'+(U?'<label>Servidor <input id="updurl" type="text" placeholder="https://seu-endereco.com/master-live/" spellcheck="false" autocapitalize="off"></label><label><input id="updauto" type="checkbox"> Verificar sozinho ao abrir e a cada 6 horas</label>':'<div>A atualiza\u00e7\u00e3o autom\u00e1tica est\u00e1 dispon\u00edvel no app para Mac.</div>')+'<div id="updst" aria-live="polite"></div><div class="row">'+(U?'<button id="updchk">Verificar agora</button>':'')+'<button id="updnov">Novidades desta vers\u00e3o</button></div>';
+  sec.innerHTML='<h2>Atualiza\u00e7\u00f5es</h2><div id="updv"></div>'+(U?'<label>Servidor <input id="updurl" type="text" placeholder="https://seu-endereco.com/master-live/" spellcheck="false" autocapitalize="off"></label><label><input id="updauto" type="checkbox"> Verificar sozinho ao abrir e a cada 6 horas</label>':'<div>A atualiza\u00e7\u00e3o autom\u00e1tica est\u00e1 dispon\u00edvel no app para Mac.</div>')+'<div id="updst" aria-live="polite"></div><div class="row">'+(U?'<button id="updchk">Verificar agora</button><button id="updget" hidden>Baixar e instalar</button>':'')+'<button id="updnov">Novidades desta vers\u00e3o</button></div>';
   cfg.append(sec);
   $('updnov').onclick=()=>openNov({title:'Novidades da vers\u00e3o '+ML_VERSION,entries:CHANGELOG.slice(0,1)});
   $('updv').textContent='Vers\u00e3o '+ML_VERSION;
   if(!U)return;
   const bar=mk('div');bar.id='updbar';bar.hidden=true;document.body.append(bar);
-  let S={state:'idle'},cfgU={url:'',auto:true},hide='',manual=false;
+  let S={state:'idle'},cfgU={url:'',auto:true},hide='',autoApply=false;
   const lines=s=>String(s.notes||'').split('\n').map(x=>x.trim()).filter(Boolean);
   const txt=s=>({
     idle:cfgU.url?'Ainda n\u00e3o verificou nesta sess\u00e3o.':'Informe o endere\u00e7o do servidor para receber atualiza\u00e7\u00f5es.',
     checking:'Verificando\u2026',
+    available:'A vers\u00e3o '+s.version+' est\u00e1 dispon\u00edvel. Toque em Baixar e instalar.',
     uptodate:'Voc\u00ea est\u00e1 na vers\u00e3o mais recente ('+(s.version||ML_VERSION)+').',
     downloading:'Baixando a vers\u00e3o '+s.version+'\u2026',
-    ready:'A vers\u00e3o '+s.version+' est\u00e1 pronta. Reinicie o app para usar.',
+    ready:autoApply?(playing?'Vers\u00e3o '+s.version+' baixada. O app reinicia quando a m\u00fasica parar.':'Instalando a vers\u00e3o '+s.version+'\u2026'):'A vers\u00e3o '+s.version+' est\u00e1 pronta. Reinicie o app para usar.',
     needinstall:'A vers\u00e3o '+s.version+' precisa de um instalador novo (.dmg). Baixe-o no site do Master Live.',
     error:'N\u00e3o foi poss\u00edvel verificar: '+(s.msg||'erro desconhecido')
   }[s.state]||'');
   function draw(){
     const st=$('updst');if(st){st.textContent=txt(S);st.className=S.state==='error'?'err':''}
     const chk=$('updchk');if(chk)chk.disabled=S.state==='checking'||S.state==='downloading';
-    const on=(S.state==='ready'||S.state==='needinstall')&&hide!==S.version;
+    const gt=$('updget');if(gt){gt.hidden=S.state!=='available';gt.disabled=false}
+    const act=['available','downloading','ready','needinstall'].includes(S.state),on=act&&hide!==S.version;
     bar.hidden=!on;bar.replaceChildren();
-    $('tb-menu').classList.toggle('upd',S.state==='ready'||S.state==='needinstall');
-    const bn=$('bnov');if(bn)bn.classList.toggle('upd',S.state==='ready'||S.state==='needinstall');
+    $('tb-menu').classList.toggle('upd',act);
+    const bn=$('bnov');if(bn)bn.classList.toggle('upd',act);
     if(!on)return;
-    bar.append(mk('b','',S.state==='ready'?'Atualiza\u00e7\u00e3o '+S.version+' pronta.':'Vers\u00e3o '+S.version+' dispon\u00edvel.'));
-    bar.append(mk('span','',S.state==='ready'?'Reinicie o app para usar.':'Precisa de um instalador novo (.dmg).'));
-    const w=mk('button','','O que muda');w.onclick=()=>openNov({title:'Novidades da vers\u00e3o '+S.version,entries:[{v:S.version,t:lines(S).length?lines(S):['Sem detalhes nesta atualiza\u00e7\u00e3o.']}]});bar.append(w);
-    if(S.state==='ready'){const g=mk('button','go','Reiniciar agora');g.id='updgo';g.onclick=()=>{if(!playing)U.apply()};bar.append(g)}
-    const l=mk('button','','Depois');l.onclick=()=>{hide=S.version;draw()};bar.append(l);
+    const k=S.state;
+    bar.append(mk('b','',k==='needinstall'?'Vers\u00e3o '+S.version+' dispon\u00edvel.':k==='downloading'?'Baixando a vers\u00e3o '+S.version+'\u2026':k==='ready'&&autoApply?'Vers\u00e3o '+S.version+' baixada.':k==='ready'?'Atualiza\u00e7\u00e3o '+S.version+' pronta.':'Nova vers\u00e3o '+S.version+' dispon\u00edvel.'));
+    bar.append(mk('span','',k==='needinstall'?'Precisa de um instalador novo (.dmg).':k==='downloading'?'Aguarde, o app reinicia sozinho ao terminar.':k==='ready'&&autoApply?(playing?'O app reinicia quando a m\u00fasica parar.':'Instalando\u2026'):k==='ready'?'Reinicie o app para usar.':'Baixa e instala, reiniciando o app.'));
+    if(k!=='downloading'&&!(k==='ready'&&autoApply)){
+      const w=mk('button','','O que muda');w.onclick=()=>openNov({title:'Novidades da vers\u00e3o '+S.version,entries:[{v:S.version,t:lines(S).length?lines(S):['Sem detalhes nesta atualiza\u00e7\u00e3o.']}]});bar.append(w);
+      if(k==='available'){const g=mk('button','go','Baixar e instalar');g.onclick=()=>getIt();bar.append(g)}
+      if(k==='ready'){const g=mk('button','go','Reiniciar agora');g.id='updgo';g.onclick=()=>{if(!playing)U.apply()};bar.append(g)}
+      const l=mk('button','','Depois');l.onclick=()=>{hide=S.version;draw()};bar.append(l);
+    }
     sync();
   }
-  function sync(){const g=$('updgo');if(g){g.disabled=!!playing;g.title=playing?'Pare a m\u00fasica para reiniciar':'Fecha e abre o app j\u00e1 na vers\u00e3o nova'}}
+  function getIt(){autoApply=true;if(U.download)U.download();else U.check()}
+  let lastP=false,applying=false;
+  function sync(){if(autoApply&&S.state==='ready'){if(playing!==lastP){lastP=playing;draw();return}if(!playing&&!applying){applying=true;setTimeout(()=>U.apply(),1200)}}const g=$('updgo');if(g){g.disabled=!!playing;g.title=playing?'Pare a m\u00fasica para reiniciar':'Fecha e abre o app j\u00e1 na vers\u00e3o nova'}}
   setInterval(sync,500);
   U.onStatus(s=>{S=s;draw()});
   U.info().then(i=>{if(!i)return;cfgU=i.cfg||cfgU;S=i.st||S;$('updurl').value=cfgU.url||'';$('updauto').checked=cfgU.auto!==false;
@@ -1211,6 +1219,7 @@ const CHANGELOG=/*CHANGELOG*/[{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7
     if(!r.ok){S={state:'error',msg:r.msg};draw();return false}cfgU.url=$('updurl').value.trim();return true};
   $('updurl').onchange=async()=>{if(await saveCfg()&&cfgU.url)U.check()};
   $('updauto').onchange=saveCfg;
+  $('updget').onclick=()=>getIt();
   $('updchk').onclick=async()=>{if(await saveCfg())U.check()};
   // se a janela abriu bem, confirma (sen\u00e3o, depois de 2 falhas o app volta \u00e0 vers\u00e3o embutida)
   setTimeout(()=>U.ready(),4000);
