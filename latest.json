@@ -1,8 +1,9 @@
 {
- "version": "7.9.3",
+ "version": "7.9.4",
  "shell": 1,
- "notes": "Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).\nO traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas.",
+ "notes": "Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.\nCards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.\nO remote agora também é atualizado automaticamente, junto com o app.",
  "files": {
-  "index.html": "7a13426d1b04c015cadfa7e7cbf8b895da1ee6d7a75b912b0be3469cfd87892b"
+  "index.html": "c209ea5c0b495ceb4fd5448ea969a812982a03a7397e096053f852e45c02b576",
+  "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }
