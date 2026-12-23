@@ -1,8 +1,8 @@
 {
- "version": "7.9.2",
+ "version": "7.9.3",
  "shell": 1,
- "notes": "VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.\nCores dos faders: Master em roxo e faixas em vermelho.",
+ "notes": "Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).\nO traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas.",
  "files": {
-  "index.html": "b9690233c73acd490c1442d6024bcaedee6fb2ddff70e6a21889110480882c99"
+  "index.html": "7a13426d1b04c015cadfa7e7cbf8b895da1ee6d7a75b912b0be3469cfd87892b"
  }
 }
