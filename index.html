@@ -330,6 +330,38 @@ body.cvon #rp{background:rgba(10,10,12,.35)!important;border-color:rgba(255,255,
 .vu i{inset:0}
 .pw input::-webkit-slider-runnable-track{width:62px}
 .pw input::-webkit-slider-thumb{width:62px;height:34px;border-radius:6px;background:linear-gradient(var(--ln,#35d07f),var(--ln,#35d07f)) center/70% 2px no-repeat,linear-gradient(#3a3b40,#242529)}
+
+/* ===== v12: cartões na vertical à esquerda e barra superior minimalista ===== */
+#live2{flex-direction:row;gap:14px}
+#songs2{flex:0 0 204px;width:204px;min-width:0;min-height:0;display:flex;flex-direction:column}
+#setname{margin:4px 0 10px 2px;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cards{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;overflow-x:hidden;overflow-y:auto;gap:12px;padding:2px 6px 10px 2px;scrollbar-width:thin;scrollbar-color:#34343a transparent}
+.card{flex:none;width:100%;min-width:0;max-width:none}
+.card .cv{height:auto;min-height:0;aspect-ratio:16/10;border-width:1.5px;border-radius:10px}
+.card.cur .cv{border-color:var(--on)}
+.card .ct{height:22px;line-height:22px;margin-top:6px;font-size:.88rem}
+.card .nx{right:6px;top:6px;width:26px;height:26px;font-size:.8rem;background:#000b;color:#fff;border:0}
+.card .nx[aria-pressed=true]{background:var(--on);color:#04140b}
+#livemain{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+@media(max-width:900px){#songs2{flex-basis:150px;width:150px}}
+/* barra superior */
+body #t2{gap:4px;align-items:center;height:44px}
+body #t2 button,body #t2 .box,body.cvon #t2 button,body.cvon #t2 .box{height:38px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:8px;color:#b4b7bf}
+body #t2 button:hover{background:#ffffff0f!important;color:#fff}
+body #t2 .box{min-width:0;padding:0 12px}
+body #tb-tempo b{font-size:1.05rem;font-weight:500;color:#e6e7ea}body #tb-tempo i,body #tb-time small{font-size:.68rem;letter-spacing:.04em}
+body #tb-time b{font-size:1.2rem;font-weight:400;letter-spacing:.03em;color:#e6e7ea}
+body #tb-tc{border:0!important}body #tb-tc b{font-size:.98rem;font-weight:400;letter-spacing:.05em}body #tb-tc small{font-size:.62rem}
+body #t2 .gr{color:var(--mut)}body #t2 .gr[aria-pressed=true]{color:var(--on);background:#35d07f1c!important}
+body #tb-pad{font-size:.66rem;letter-spacing:.18em;padding:0 10px}
+body #t2 #tb-start,body #t2 #tb-fade{width:36px;min-width:36px;padding:0}
+body #t2 #tb-play{width:38px;height:38px;min-width:38px;padding:0;border:1px solid var(--on)!important;border-radius:50%;color:var(--on)}
+body #t2 #tb-play:hover{background:#35d07f1f!important}
+body #t2 svg{stroke-width:1.25}
+body #t2 #tb-start svg,body #t2 #tb-fade svg,body #t2 #tb-play svg{width:16px;height:16px}
+body #tb-edit{font-size:.66rem;letter-spacing:.2em;padding:0 12px}
+body #tb-sets,body #tb-menu{width:38px;min-width:38px;padding:0}body #tb-sets svg,body #tb-menu svg{width:19px;height:19px}
+body #logo{width:32px;height:32px}
 </style>
 </head>
 <body>
@@ -1123,8 +1155,8 @@ setInterval(()=>{if(playing!==wasP){wasP=playing;if(saved.mauto&&metroOn!==playi
 const rem=mk('section');rem.id='rem';rem.innerHTML='<h2>Controle remoto (iPhone)</h2><div id="remtxt">Dispon\u00edvel no app para Mac.</div>';cfg.append(rem);
 
 // ===== v7.8: atualiza\u00e7\u00e3o remota e novidades =====
-const ML_VERSION='7.8.0';
-const CHANGELOG=/*CHANGELOG*/[{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
+const ML_VERSION='7.9.0';
+const CHANGELOG=/*CHANGELOG*/[{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
 (()=>{
   const css=document.createElement('style');css.textContent=`
 #nov{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:#000b;backdrop-filter:blur(5px)}
@@ -1312,7 +1344,7 @@ function trackColor(n,t){n=n.toLowerCase();return t==='click'?'#e8ecf6':t==='cue
   btns.append(bMix,bMet,bLoop,bAll);rp.append(btns,$('master').closest('.strip'));
   mix.replaceChildren(chan,rp);mix.dataset.tab=0;
   // montagem
-  const live=mk('div');live.id='live2';live.append(songs2,lw,mix);main.prepend(live);main.prepend(top);main.append(pop);
+  const live=mk('div');live.id='live2';const lm=mk('div');lm.id='livemain';lm.append(lw,mix);live.append(songs2,lm);main.prepend(live);main.prepend(top);main.append(pop);
   // a\u00e7\u00f5es da barra
   $('tb-play').onclick=()=>$('play').click();$('tb-start').onclick=()=>$('stop').click();$('tb-fade').onclick=()=>$('fout').click();$('tb-edit').onclick=()=>view(document.body.dataset.view==='live'?'cad':'live');
   document.querySelectorAll('.pt').forEach(b=>b.onclick=e=>{e.stopPropagation();pop.dataset.p=pop.dataset.p===b.dataset.p?'':b.dataset.p});

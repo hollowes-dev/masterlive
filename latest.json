@@ -1,8 +1,8 @@
 {
- "version": "7.8.0",
+ "version": "7.9.0",
  "shell": 1,
- "notes": "Atualização automática: quando existe uma versão nova, o app avisa e você toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre já na versão nova. Se uma música estiver tocando, espera ela parar.\nTela de novidades: ao abrir uma versão nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.\nConfigurações > Atualizações: endereço do servidor, verificação automática e o botão Verificar agora.\nCorrigido: textos sobrepostos em Configurações > Pads: WAV por nota.",
+ "notes": "Cartões das músicas em uma coluna vertical à esquerda, com rolagem quando o setlist é grande.\nBarra superior mais minimalista: ícones de traço fino, sem caixas e sem molduras.",
  "files": {
-  "index.html": "28be962c9f5dbaf1ccde8950805a41eabd37beda217f58b3cd944969ee03a2cf"
+  "index.html": "b47cfe1acda65b2718918c9d6e94cca4309c99237c7ae6a36213455e80f56ef7"
  }
 }
