@@ -1,9 +1,9 @@
 {
- "version": "7.9.4",
+ "version": "7.9.5",
  "shell": 1,
- "notes": "Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.\nCards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.\nO remote agora também é atualizado automaticamente, junto com o app.",
+ "notes": "Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.\nO painel do Master ganhou mais espaço na tela Ao vivo.",
  "files": {
-  "index.html": "c209ea5c0b495ceb4fd5448ea969a812982a03a7397e096053f852e45c02b576",
+  "index.html": "5a0317c1a1ec2384889e9602d6fe49ebd4df00dde853ec6b16af7bdfeb4b0984",
   "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }
