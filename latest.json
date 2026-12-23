@@ -1,8 +1,8 @@
 {
- "version": "7.9.0",
+ "version": "7.9.1",
  "shell": 1,
- "notes": "Cartões das músicas em uma coluna vertical à esquerda, com rolagem quando o setlist é grande.\nBarra superior mais minimalista: ícones de traço fino, sem caixas e sem molduras.",
+ "notes": "Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.\nVUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas.",
  "files": {
-  "index.html": "b47cfe1acda65b2718918c9d6e94cca4309c99237c7ae6a36213455e80f56ef7"
+  "index.html": "befd107389618f9fba887a4f65dc56dbb536fb0e0c54e219b37412e120be6c16"
  }
 }
