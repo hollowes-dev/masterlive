@@ -1,9 +1,9 @@
 {
- "version": "7.9.5",
+ "version": "7.9.6",
  "shell": 1,
- "notes": "Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.\nO painel do Master ganhou mais espaço na tela Ao vivo.",
+ "notes": "Importa os pacotes do Master Bounce com título, tom, BPM, compasso, destino das faixas e partes já prontos.",
  "files": {
-  "index.html": "5a0317c1a1ec2384889e9602d6fe49ebd4df00dde853ec6b16af7bdfeb4b0984",
+  "index.html": "9ce52e99e67d4c3cc3e5f84366befcc23e1f72f2e52ec76728aadaf1b5a8c116",
   "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }
