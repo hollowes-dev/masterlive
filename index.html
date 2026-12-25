@@ -1216,8 +1216,8 @@ setInterval(()=>{if(playing!==wasP){wasP=playing;if(saved.mauto&&metroOn!==playi
 const rem=mk('section');rem.id='rem';rem.innerHTML='<h2>Controle remoto (iPhone)</h2><div id="remtxt">Dispon\u00edvel no app para Mac.</div>';cfg.append(rem);
 
 // ===== v7.8: atualiza\u00e7\u00e3o remota e novidades =====
-const ML_VERSION='7.9.6';
-const CHANGELOG=/*CHANGELOG*/[{"v": "7.9.6", "d": "2026-12-25", "t": ["Importa os pacotes do Master Bounce com título, tom, BPM, compasso, destino das faixas e partes já prontos."]},{"v": "7.9.5", "d": "2026-12-23", "t": ["Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.", "O painel do Master ganhou mais espaço na tela Ao vivo."]},{"v": "7.9.4", "d": "2026-12-23", "t": ["Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.", "Cards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.", "O remote agora também é atualizado automaticamente, junto com o app."]},{"v":"7.9.3","d":"2026-12-23","t":["Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).","O traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas."]},{"v":"7.9.2","d":"2026-12-23","t":["VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.","Cores dos faders: Master em roxo e faixas em vermelho."]},{"v":"7.9.1","d":"2026-12-23","t":["Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.","VUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas."]},{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
+const ML_VERSION='7.9.7';
+const CHANGELOG=/*CHANGELOG*/[{"v": "7.9.7", "d": "2026-12-25", "t": ["As músicas exportadas pelo Master Bounce entram sozinhas no banco de músicas, já separadas por grupo.", "Exportar de novo o mesmo projeto atualiza as faixas e mantém volumes, saídas e partes ajustados aqui."]},{"v": "7.9.6", "d": "2026-12-25", "t": ["Importa os pacotes do Master Bounce com título, tom, BPM, compasso, destino das faixas e partes já prontos."]},{"v": "7.9.5", "d": "2026-12-23", "t": ["Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.", "O painel do Master ganhou mais espaço na tela Ao vivo."]},{"v": "7.9.4", "d": "2026-12-23", "t": ["Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.", "Cards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.", "O remote agora também é atualizado automaticamente, junto com o app."]},{"v":"7.9.3","d":"2026-12-23","t":["Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).","O traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas."]},{"v":"7.9.2","d":"2026-12-23","t":["VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.","Cores dos faders: Master em roxo e faixas em vermelho."]},{"v":"7.9.1","d":"2026-12-23","t":["Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.","VUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas."]},{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
 (()=>{
   const css=document.createElement('style');css.textContent=`
 #nov{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:#000b;backdrop-filter:blur(5px)}
@@ -1867,6 +1867,55 @@ function tick(){let on=false,img='';
   const had=document.body.classList.contains('cvon');if(had!==on)document.body.classList.toggle('cvon',on)}
 setInterval(tick,300);tick();
 })();</script>
+<script>
+// ===== v7.9.7: recebe as m\u00fasicas do Master Bounce direto no banco =====
+(()=>{
+  const URL0=window.MB_INBOX||'http://127.0.0.1:47811/songs';let on=false;
+  const get=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r};
+  // grava a m\u00fasica; se ela j\u00e1 veio antes do mesmo projeto, atualiza as faixas e mant\u00e9m os ajustes feitos aqui
+  async function store(m,blobs){
+    let s=m.source&&songs.find(x=>x.bounce===m.source);const fresh=!s,old=s?s.tracks:[],novo=[];
+    try{for(let i=0;i<m.tracks.length;i++){const id=uid()+i;await put('files',{id,blob:blobs[i]});novo.push(id)}}
+    catch(e){for(const id of novo)await del('files',id).catch(()=>{});throw new Error('disco')}
+    while(playing&&cur===s&&s)await new Promise(r=>setTimeout(r,1000));
+    const tr=m.tracks.map((t,i)=>{const o=old.find(x=>x.name===t.name);return{id:novo[i],name:String(t.name),type:o?o.type:['mt','click','cues'].includes(t.type)?t.type:'mt',vol:o?o.vol:1,mute:o?!!o.mute:false}});
+    const same=s&&Math.abs((s.dur||0)-m.dur)<.05,keepMk=same&&s.markers&&s.markers.length?s.markers:null;
+    if(fresh)s={id:uid(),title:m.title,artist:'',composer:'',key:'',bpm:'',sig:'4/4',notes:'',bounce:m.source||undefined};
+    const mine=fresh?null:{title:s.title,artist:s.artist,key:s.key,bpm:s.bpm,sig:s.sig,offset:s.offset,ref:s.ref};
+    s.tracks=tr;s.dur=m.dur;delete s.lufs;
+    const full=fromPack(s,m);
+    if(mine){for(const k in mine)if(mine[k]&&(same||k==='title'||k==='artist'||k==='key'))s[k]=mine[k]}
+    if(keepMk)s.markers=keepMk;else if(!fresh&&!full)delete s.markers;
+    if(!(s.bpm&&s.markers&&s.markers.length))s.ler=true;else delete s.ler;
+    cache.delete(s.id);await put('songs',s);if(fresh)songs.push(s);
+    for(const t of old)await del('files',t.id).catch(()=>{});
+    draw();if(!s.cover)findCover(s).then(()=>draw());
+    if(!playing&&(cur===s||!cur))await openSong(s);
+    return fresh;
+  }
+  // sem BPM ou partes: l\u00ea do \u00e1udio na primeira vez que a m\u00fasica abre parada
+  setInterval(()=>{if(!cur||!cur.ler||playing||!tracks.length||tracks[0].id!==(cur.tracks[0]||{}).id)return;const s=cur,b={bpm:s.bpm,sig:s.sig,offset:s.offset,ref:s.ref},mk=s.markers;delete s.ler;
+    analyze().then(()=>{if(b.bpm)Object.assign(s,b);if(mk&&mk.length)s.markers=mk;put('songs',s).catch(warn);if(cur===s){showInfo();drawMarks()}}).catch(()=>{})},1500);
+  async function look(){
+    if(on||playing)return;on=true;
+    try{
+      let l;try{l=await(await get(URL0,{cache:'no-store'})).json()}catch(e){return}
+      for(const x of l){
+        if(playing)break;
+        try{
+          const u=URL0+'/'+x.id;$('msg').textContent=`Recebendo ${x.title} do Master Bounce\u2026`;
+          const m=await(await get(u)).json();if(m.format!=='masterlive-song'||!Array.isArray(m.tracks)||!m.tracks.length||!(m.dur>0))throw new Error('formato');
+          const b=[];for(let i=0;i<m.tracks.length;i++)b.push(await(await get(u+'/'+i)).blob());
+          const fresh=await store(m,b);await get(u+'/done',{method:'POST'});
+          $('msg').textContent=`${m.title} ${fresh?'entrou no banco de m\u00fasicas':'foi atualizada'} pelo Master Bounce.`;
+        }catch(e){$('msg').textContent=e.message==='disco'?`N\u00e3o consegui guardar ${x.title}: falta espa\u00e7o no disco.`:`N\u00e3o consegui receber ${x.title} do Master Bounce. Vou tentar de novo.`;break}
+      }
+    }finally{on=false}
+  }
+  if(window.remote)setInterval(look,3000);
+  window.MBInbox={look,store};
+})();
+</script>
 <script>(function(){
 var sp=document.getElementById('splash');if(!sp)return;
 

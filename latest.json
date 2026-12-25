@@ -1,9 +1,9 @@
 {
- "version": "7.9.6",
+ "version": "7.9.7",
  "shell": 1,
- "notes": "Importa os pacotes do Master Bounce com título, tom, BPM, compasso, destino das faixas e partes já prontos.",
+ "notes": "As músicas exportadas pelo Master Bounce entram sozinhas no banco de músicas, já separadas por grupo.\nExportar de novo o mesmo projeto atualiza as faixas e mantém volumes, saídas e partes ajustados aqui.",
  "files": {
-  "index.html": "9ce52e99e67d4c3cc3e5f84366befcc23e1f72f2e52ec76728aadaf1b5a8c116",
+  "index.html": "dfe359e4f764ec20fc303469c22c4e2f48bbf5071d61286754e96860cd951664",
   "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }
