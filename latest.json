@@ -1,9 +1,9 @@
 {
- "version": "7.9.6",
+ "version": "7.9.7",
  "shell": 1,
- "notes": "O Master Live agora também tem versão para Windows 10 e 11, com instalador próprio.\nOs textos do app foram ajustados para valer em Mac e Windows (controle remoto, busca de fotos e atualização automática).",
+ "notes": "Nova saída ASIO no app para Windows (experimental): em Configurações > Saídas de áudio, escolha o motor ASIO, o driver da interface e o tamanho do buffer. Todas as saídas do driver aparecem para Click, Cues, Multitrack, Pads e LTC.\nSe o driver parar, o app volta sozinho ao áudio padrão do Windows.",
  "files": {
-  "index.html": "66955e8bdc4282cb2b9c6e073f2bb8c8d10f03bf2f3d698d4ec65f0c981011db",
+  "index.html": "369e1cd8d498cd43ed276d0e9e147200e8e9ae7cf8fb582489e904702c211b6f",
   "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }

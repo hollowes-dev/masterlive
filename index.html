@@ -506,7 +506,9 @@ for(const k in BUSES){
   input.gain.value=saved.vol[k]??(k==='pads'?0.6:1);
   bus[k]={input,split,fade,master,nodes:[]};
 }
+var ASIO=null,ASIO_LAT=0;
 function setupOutput(){
+  if(ASIO&&ASIO.on){ASIO.attach();return}
   const max=ctx.destination.maxChannelCount||2;
   nch=Math.min(Math.max(max,2),32);
   try{ctx.destination.channelCount=nch;ctx.destination.channelInterpretation='discrete'}catch(e){nch=2}
@@ -1207,8 +1209,8 @@ setInterval(()=>{if(playing!==wasP){wasP=playing;if(saved.mauto&&metroOn!==playi
 const rem=mk('section');rem.id='rem';rem.innerHTML='<h2>Controle remoto (iPhone)</h2><div id="remtxt">Dispon\u00edvel no app para Mac e Windows.</div>';cfg.append(rem);
 
 // ===== v7.8: atualiza\u00e7\u00e3o remota e novidades =====
-const ML_VERSION='7.9.6';
-const CHANGELOG=/*CHANGELOG*/[{"v": "7.9.6", "d": "2026-12-27", "t": ["O Master Live agora também tem versão para Windows 10 e 11, com instalador próprio.", "Os textos do app foram ajustados para valer em Mac e Windows (controle remoto, busca de fotos e atualização automática)."]},{"v": "7.9.5", "d": "2026-12-23", "t": ["Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.", "O painel do Master ganhou mais espaço na tela Ao vivo."]},{"v": "7.9.4", "d": "2026-12-23", "t": ["Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.", "Cards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.", "O remote agora também é atualizado automaticamente, junto com o app."]},{"v":"7.9.3","d":"2026-12-23","t":["Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).","O traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas."]},{"v":"7.9.2","d":"2026-12-23","t":["VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.","Cores dos faders: Master em roxo e faixas em vermelho."]},{"v":"7.9.1","d":"2026-12-23","t":["Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.","VUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas."]},{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
+const ML_VERSION='7.9.7';
+const CHANGELOG=/*CHANGELOG*/[{"v": "7.9.7", "d": "2026-12-27", "t": ["Nova saída ASIO no app para Windows (experimental): em Configurações > Saídas de áudio, escolha o motor ASIO, o driver da interface e o tamanho do buffer. Todas as saídas do driver aparecem para Click, Cues, Multitrack, Pads e LTC.", "Se o driver parar, o app volta sozinho ao áudio padrão do Windows."]},{"v": "7.9.6", "d": "2026-12-27", "t": ["O Master Live agora também tem versão para Windows 10 e 11, com instalador próprio.", "Os textos do app foram ajustados para valer em Mac e Windows (controle remoto, busca de fotos e atualização automática)."]},{"v": "7.9.5", "d": "2026-12-23", "t": ["Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.", "O painel do Master ganhou mais espaço na tela Ao vivo."]},{"v": "7.9.4", "d": "2026-12-23", "t": ["Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.", "Cards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.", "O remote agora também é atualizado automaticamente, junto com o app."]},{"v":"7.9.3","d":"2026-12-23","t":["Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).","O traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas."]},{"v":"7.9.2","d":"2026-12-23","t":["VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.","Cores dos faders: Master em roxo e faixas em vermelho."]},{"v":"7.9.1","d":"2026-12-23","t":["Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.","VUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas."]},{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
 (()=>{
   const css=document.createElement('style');css.textContent=`
 #nov{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:#000b;backdrop-filter:blur(5px)}
@@ -1613,11 +1615,123 @@ async function scan(){
 if($('dev')){$('dev').onchange=async()=>{try{await ctx.setSinkId($('dev').value);saved.dev=$('dev').value;save();setTimeout(setupOutput,300)}catch(e){$('info').textContent='O navegador não permitiu trocar a interface. Selecione-a como saída padrão do sistema e recarregue.'}}}
 if(navigator.mediaDevices)navigator.mediaDevices.addEventListener?.('devicechange',()=>setTimeout(scan,400));
 const _so=setupOutput;setupOutput=function(){_so.apply(this,arguments);if(tctx===ctx)tcRoute();draw2&&draw2()};
+// ===== v7.9.7: saída ASIO (só no app para Windows) =====
+if(window.asio){(async()=>{
+  const A=window.asio;let inf=null;try{inf=await A.info()}catch(e){}
+  if(!inf||!inf.available)return;
+  saved.asio=saved.asio||{eng:'wasapi',dev:null,frames:0,jitter:40};const S=saved.asio;
+  const box=mk('div','');box.id='asiobox';
+  box.innerHTML='<div class="row"><label for="aeng">Motor de áudio</label><select id="aeng"><option value="wasapi">Padrão do Windows (WASAPI)</option><option value="asio">ASIO (experimental)</option></select></div>'+
+    '<div id="aopts" hidden>'+
+    '<div class="row"><label for="adev">Driver ASIO</label><select id="adev"></select><button type="button" id="ascan">Procurar drivers</button></div>'+
+    '<div class="row"><label for="abuf">Buffer do driver</label><select id="abuf"><option value="0">Automático (o do painel do driver)</option><option value="64">64 amostras</option><option value="128">128 amostras</option><option value="256">256 amostras</option><option value="512">512 amostras</option><option value="1024">1024 amostras</option></select></div>'+
+    '<div class="row"><label for="ajit">Estabilidade</label><select id="ajit"><option value="25">Baixa latência (25 ms)</option><option value="40">Equilibrada (40 ms)</option><option value="80">Segura (80 ms)</option></select></div>'+
+    '<div class="row"><button type="button" id="aconn">Conectar</button><button type="button" id="areset" hidden>Tentar de novo</button></div>'+
+    '<p><small id="ast"></small></p>'+
+    '<p><small>Feche o programa que estiver usando o driver (DAW, outro player): a maioria dos drivers ASIO só aceita um programa por vez. Teste as saídas antes do show.</small></p></div>';
+  $('devrow').parentElement.insertBefore(box,$('devrow'));
+  const AS={on:false,info:null,tap:null,sink:null,name:'',timer:null,ready:false};ASIO=AS;
+  const say=t=>{$('ast').textContent=t};
+  async function loadTap(){
+    if(AS.ready)return;
+    const code="class T extends AudioWorkletProcessor{constructor(o){super();this.n=o.processorOptions.n;this.c=o.processorOptions.chunk;this.buf=new Float32Array(this.c*this.n);this.i=0}"+
+      "process(ins){const inp=ins[0];if(!inp||!inp.length)return true;const n=this.n,c=this.c,len=inp[0].length;"+
+      "for(let f=0;f<len;f++){const o=this.i*n,b=this.buf;for(let k=0;k<n;k++){const ch=inp[k];b[o+k]=ch?ch[f]:0}"+
+      "if(++this.i===c){this.port.postMessage(b.buffer,[b.buffer]);this.buf=new Float32Array(c*n);this.i=0}}return true}}registerProcessor('ml-asio-tap',T)";
+    await ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(code)); // blob: não carrega em páginas file://
+    AS.ready=true;
+  }
+  function buildTap(n){
+    killTap();
+    AS.tap=new AudioWorkletNode(ctx,'ml-asio-tap',{numberOfInputs:1,numberOfOutputs:1,channelCount:n,channelCountMode:'explicit',channelInterpretation:'discrete',outputChannelCount:[1],processorOptions:{n,chunk:512}});
+    AS.tap.port.onmessage=e=>{try{A.push(e.data)}catch(x){}};
+    AS.sink=ctx.createGain();AS.sink.gain.value=0;AS.tap.connect(AS.sink);AS.sink.connect(ctx.destination);
+  }
+  function killTap(){
+    if(AS.tap){try{AS.tap.port.onmessage=null;AS.tap.disconnect()}catch(e){}AS.tap=null}
+    if(AS.sink){try{AS.sink.disconnect()}catch(e){}AS.sink=null}
+  }
+  AS.attach=function(){
+    nch=AS.info.channels;
+    if(merger){try{merger.disconnect()}catch(e){}}
+    merger=ctx.createChannelMerger(nch);merger.connect(AS.tap);
+    $('info').textContent='ASIO: '+AS.name+', '+nch+' canais, '+AS.info.rate+' Hz, buffer de '+AS.info.frames+' amostras. Latência estimada: '+AS.latency()+' ms.';
+    drawBuses();for(const k in BUSES)route(k);
+  };
+  AS.latency=()=>Math.round((AS.info.latencyMs||0)+((ctx.baseLatency||0)+(ctx.outputLatency||0))*1000+12);
+  const pickRate=d=>{const r=d.rates||[],w=ctx.sampleRate;return r.includes(w)?w:r.includes(48000)?48000:r.includes(44100)?44100:(d.pref||r[0]||48000)};
+  async function start(d){
+    const r=await A.open({id:d.id,channels:Math.min(d.out,32),rate:pickRate(d),inRate:ctx.sampleRate,frames:S.frames|0,jitter:S.jitter|0});
+    if(!r.ok)throw new Error(r.msg||'não consegui abrir o driver');
+    await loadTap();buildTap(r.channels);
+    AS.info=r;AS.name=d.name;AS.on=true;ASIO_LAT=AS.latency();
+    $('devrow').hidden=true;
+    setupOutput();ctx.resume&&ctx.resume();
+    clearInterval(AS.timer);AS.timer=setInterval(poll,1000);
+    say('Conectado. Latência estimada: '+AS.latency()+' ms.');
+  }
+  async function stop(msg){
+    clearInterval(AS.timer);const was=AS.on;AS.on=false;ASIO_LAT=0;
+    try{await A.close()}catch(e){}
+    killTap();
+    if(was){if(merger){try{merger.disconnect()}catch(e){}}merger=null;
+      if($('devrow')&&devs&&devs.length)$('devrow').hidden=false;
+      setupOutput()}
+    say(msg||'');upBtn();
+  }
+  async function poll(){
+    if(!AS.on)return;
+    let s;try{s=await A.status()}catch(e){return}
+    if(!s||!s.running){stop('O driver ASIO parou'+(s&&s.err?': '+s.err:'')+'. Voltei para o áudio padrão do Windows.');return}
+    say('ASIO ativo · '+s.channels+' canais · '+s.rate+' Hz · buffer '+s.frames+' · fila '+s.fillMs+' ms · falhas '+(s.under+s.drop)+(s.err?' · '+s.err:''));
+  }
+  function upBtn(){$('aconn').textContent=AS.on?'Desconectar':'Conectar'}
+  async function scanAsio(){
+    say('Procurando drivers ASIO…');$('ascan').disabled=true;
+    let r;try{r=await A.list()}catch(e){r={ok:false,msg:String(e.message||e)}}
+    $('ascan').disabled=false;
+    if(!r.ok){say('Não consegui listar os drivers: '+r.msg+'. Se faltar um componente do Windows, instale o Microsoft Visual C++ Redistributable (x64).');return null}
+    const sel=$('adev');sel.innerHTML='';
+    r.list.forEach(d=>sel.add(new Option(d.name+' — '+d.out+' saídas',String(d.id))));
+    if(!r.list.length){say('Nenhum driver ASIO com saídas foi encontrado. Instale o driver da sua interface e feche outros programas que o usem.');return r.list}
+    const m=S.dev&&r.list.find(d=>d.name===S.dev.name);if(m)sel.value=String(m.id);
+    say(r.list.length+' driver(s) encontrado(s).');return r.list;
+  }
+  const pickDev=l=>l.find(d=>String(d.id)===$('adev').value);
+  $('aeng').value=S.eng==='asio'?'asio':'wasapi';$('aopts').hidden=S.eng!=='asio';
+  $('abuf').value=String(S.frames||0);$('ajit').value=String(S.jitter||40);
+  $('aeng').onchange=async()=>{S.eng=$('aeng').value;save();$('aopts').hidden=S.eng!=='asio';if(S.eng!=='asio'&&AS.on)await stop('')};
+  $('abuf').onchange=()=>{S.frames=+$('abuf').value;save();if(AS.on)say('O novo buffer vale na próxima conexão.')};
+  $('ajit').onchange=()=>{S.jitter=+$('ajit').value;save();if(AS.on)say('A nova estabilidade vale na próxima conexão.')};
+  $('ascan').onclick=scanAsio;
+  $('aconn').onclick=async()=>{
+    if(AS.on){await stop('Desconectado. Usando o áudio padrão do Windows.');S.eng='asio';save();return}
+    $('aconn').disabled=true;
+    try{
+      const l=await scanAsio();if(!l||!l.length)throw new Error('sem driver');
+      const d=pickDev(l);if(!d)throw new Error('escolha um driver');
+      say('Abrindo '+d.name+'…');await start(d);S.dev={id:d.id,name:d.name,out:d.out,rates:d.rates,pref:d.pref};S.eng='asio';save();
+    }catch(e){say('Não foi possível conectar: '+(e.message||e));if(AS.on)await stop('Não foi possível conectar: '+(e.message||e))}
+    $('aconn').disabled=false;upBtn();
+  };
+  $('areset').onclick=async()=>{await A.reset();$('areset').hidden=true;say('Pronto. Toque em Conectar para tentar de novo.')};
+  if(inf.disabled){$('areset').hidden=false;say('O ASIO foi desativado porque o app fechou durante a última tentativa. Toque em Tentar de novo para liberar.')}
+  else if(S.eng==='asio'&&S.dev){
+    // reconecta ao abrir o app (o id do driver pode mudar: confere pelo nome)
+    try{
+      const r=await A.list();const d=r.ok&&r.list.find(x=>x.name===S.dev.name);
+      if(!d)throw new Error(r.ok?'o driver '+S.dev.name+' não foi encontrado':r.msg);
+      $('adev').innerHTML='';r.list.forEach(x=>$('adev').add(new Option(x.name+' — '+x.out+' saídas',String(x.id))));$('adev').value=String(d.id);
+      await start(d);upBtn();
+    }catch(e){say('ASIO não conectou ao abrir ('+(e.message||e)+'). Usando o áudio padrão do Windows.')}
+  }
+})()}
+
 // ---- MIDI (MTC) ----
 let tcm=null;
 (async()=>{try{if(navigator.requestMIDIAccess){tcm=await navigator.requestMIDIAccess();tcm.onstatechange=()=>draw2&&draw2();draw2&&draw2()}}catch(e){}})();
 const outMidi=()=>{if(!tcm)return null;const l=[...tcm.outputs.values()];return l.find(o=>o.id===TC.midiOut)||l[0]||null};
-function perf(a){try{const t=ctx.getOutputTimestamp();if(t&&t.performanceTime)return t.performanceTime+(a-t.contextTime)*1000}catch(e){}return performance.now()+(a-ctx.currentTime)*1000}
+function perf(a){try{const t=ctx.getOutputTimestamp();if(t&&t.performanceTime)return t.performanceTime+(a-t.contextTime)*1000+ASIO_LAT}catch(e){}return performance.now()+(a-ctx.currentTime)*1000+ASIO_LAT}
 // ---- agendamento ----
 let seg=null,nf=0,srcs=[],queue=[];
 function flush(){srcs.forEach(s=>{try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}});srcs=[];queue=[];seg=null;lvl=1}
