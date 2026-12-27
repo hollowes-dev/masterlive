@@ -1,9 +1,9 @@
 {
- "version": "7.9.7",
+ "version": "7.9.6",
  "shell": 1,
- "notes": "As músicas exportadas pelo Master Bounce entram sozinhas no banco de músicas, já separadas por grupo.\nExportar de novo o mesmo projeto atualiza as faixas e mantém volumes, saídas e partes ajustados aqui.",
+ "notes": "O Master Live agora também tem versão para Windows 10 e 11, com instalador próprio.\nOs textos do app foram ajustados para valer em Mac e Windows (controle remoto, busca de fotos e atualização automática).",
  "files": {
-  "index.html": "dfe359e4f764ec20fc303469c22c4e2f48bbf5071d61286754e96860cd951664",
+  "index.html": "66955e8bdc4282cb2b9c6e073f2bb8c8d10f03bf2f3d698d4ec65f0c981011db",
   "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }
