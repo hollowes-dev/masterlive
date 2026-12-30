@@ -558,10 +558,10 @@ function drawBuses(){
 const guess=n=>/click|clique|metr[oô]nomo/i.test(n)?'click':/cue|guia|guide/i.test(n)?'cues':'mt';
 async function load(list){
   $('msg').textContent='Carregando…';
-  const items=[],bad=[],texts=[];let man=null;
+  const items=[],bad=[],texts=[];
   for(const f of list){
     if(/\.zip$/i.test(f.name)){
-      try{const z=await JSZip.loadAsync(f);for(const e of Object.values(z.files))if(!e.dir&&/(^|\/)masterlive\.json$/i.test(e.name)&&!e.name.includes('__MACOSX')){try{const m=JSON.parse(await e.async('string'));if(m&&m.format==='masterlive-song')man=m}catch(x){}}else if(!e.dir&&/\.(txt|md|lrc)$/i.test(e.name))texts.push(new File([await e.async('blob')],e.name));
+      try{const z=await JSZip.loadAsync(f);for(const e of Object.values(z.files))if(!e.dir&&/\.(txt|md|lrc)$/i.test(e.name))texts.push(new File([await e.async('blob')],e.name));
         for(const e of Object.values(z.files))
           if(!e.dir&&!e.name.includes('__MACOSX')&&/\.(wav|mp3|m4a|aac|ogg|flac|aiff?)$/i.test(e.name))
             items.push([e.name.split('/').pop(),()=>e.async('blob')]);
@@ -573,24 +573,15 @@ async function load(list){
     $('msg').textContent=`Carregando ${name}…`;
     try{
       const blob=await get(),buffer=await ctx.decodeAudioData(await blob.arrayBuffer());
-      const gain=ctx.createGain(),mt=man&&Array.isArray(man.tracks)&&man.tracks.find(x=>x&&x.file===name),type=mt&&['mt','click','cues'].includes(mt.type)?mt.type:guess(name);gain.connect(bus[type].input);
-      next.push({blob,name:mt&&mt.name?String(mt.name):name.replace(/\.[^.]+$/,''),buffer,gain,type,vol:1,mute:false,solo:false});
+      const gain=ctx.createGain(),type=guess(name);gain.connect(bus[type].input);
+      next.push({blob,name:name.replace(/\.[^.]+$/,''),buffer,gain,type,vol:1,mute:false,solo:false});
     }catch(e){bad.push(name)}
   }
   let kept=true;
-  if(next.length){use(next);kept=await addSong(list[0].name);if(kept){const full=man&&fromPack(cur,man);findCover(cur);saveSong();showInfo();view('cad');if(full)packed(man);else{const song=cur;analyze().then(()=>{if(man&&+man.bpm>0){fromPack(song,man);saveSong();if(cur===song){showInfo();drawMarks()}}})}}}
+  if(next.length){use(next);kept=await addSong(list[0].name);if(kept){findCover(cur);saveSong();showInfo();view('cad');analyze()}}
   if(!kept){$('msg').textContent='A música abriu, mas não foi salva: o navegador recusou o armazenamento (espaço cheio ou modo privado).';return}
   $('msg').textContent=bad.length?`Não foi possível abrir: ${bad.join(', ')}. Tente WAV ou MP3.`:next.length?`${next.length} faixas prontas. Confira o destino de cada uma.`:'Nenhum áudio encontrado.';
 }
-// Pacote do Master Bounce: título, tom, BPM, compasso e markers prontos. Devolve true quando dispensa a análise.
-function fromPack(s,m){
-  for(const k of ['title','artist','key'])if(typeof m[k]==='string'&&m[k])s[k]=m[k].slice(0,200);
-  const bpm=+m.bpm;if(!(bpm>=20&&bpm<=300))return false;
-  s.bpm=bpm;if(/^\d{1,2}\/\d{1,2}$/.test(m.sig))s.sig=m.sig;s.offset=+m.offset||0;if(['dot','quarter','eighth'].includes(m.ref))s.ref=m.ref;
-  const ms=(Array.isArray(m.markers)?m.markers:[]).filter(x=>x&&x.t>=0&&x.t<s.dur).map(x=>({t:+x.t,name:String(x.name||'Parte').slice(0,80)})).sort((a,b)=>a.t-b.t);
-  if(!ms.length)return false;s.markers=ms;return true;
-}
-function packed(m){drawMarks();$('anaout').textContent=`BPM ${cur.bpm}, compasso ${cur.sig} e ${cur.markers.length} ${cur.markers.length===1?'parte':'partes'} vieram do pacote do Master Bounce.`}
 function use(next){
   stop();tracks.forEach(t=>t.gain.disconnect());tracks=next;
   dur=Math.max(0,...tracks.map(t=>t.buffer.duration));$('seek').max=dur;$('dur').textContent='de '+fmt(dur);drawTracks();mix();
@@ -1150,7 +1141,322 @@ async function analyze(){
   saveSong();showInfo();drawMarks();
   const rows=[['BPM',bpm],['Compasso',song.sig+(sig.endsWith('/8')?' (BPM conta '+(ref==='dot'?'o pulso':'a colcheia')+')':'')],['Primeiro tempo',off+' s'],['Fonte do andamento',clk.length?'faixa de click':'multitrack']].map(([k,x])=>{const p=mk('p');const b=mk('b','',k+': ');p.append(b,String(x));return p});
   out.replaceChildren(...rows,mk('p','','Markers criados:'),...song.markers.map(m=>mk('p','',fmt(m.t)+'  '+m.name)));
+  guideAfter();
 }
+
+// ===== v7.9.8: seções pela voz da faixa Guia / Cue =====
+const GD_CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js';
+const GD_MODELS={tiny:{n:'Rápida',mb:40,repos:['Xenova/whisper-tiny','onnx-community/whisper-tiny']},base:{n:'Equilibrada',mb:80,repos:['Xenova/whisper-base','onnx-community/whisper-base']},small:{n:'Alta',mb:260,repos:['Xenova/whisper-small','onnx-community/whisper-small']}};
+// [chave, nome, palavras, expressões de duas palavras]
+const GD_SEC=[
+  ['intro','Intro',['intro','introducao','introduction','abertura'],[]],
+  ['verso','Verso',['verso','versos','verse','verses','estrofe','estrofes'],[]],
+  ['pre','Pré-refrão',['prerefrao','prechorus','precoro'],['pre refrao','pre chorus','pre coro']],
+  ['refrao','Refrão',['refrao','refroes','refrain','chorus','choruses','coro','coros'],[]],
+  ['pos','Pós-refrão',['posrefrao','postchorus','poscoro'],['pos refrao','post chorus','pos coro']],
+  ['ponte','Ponte',['ponte','bridge'],[]],
+  ['inst','Instrumental',['instrumental','interludio','interlude'],[]],
+  ['solo','Solo',['solo'],[]],
+  ['final','Final',['final','ending','fim','encerramento','outro'],[]],
+  ['coda','Coda',['coda'],[]],
+  ['tag','Tag',['tag'],[]],
+  ['turn','Turnaround',['turnaround','virada'],['turn around']],
+  ['vamp','Vamp',['vamp'],[]],
+  ['break','Breakdown',['breakdown'],['break down']],
+  ['build','Build',['build'],[]],
+  ['last','',['ultima','ultimo','last'],[]]
+];
+const GD_NUM={um:1,uma:1,one:1,dois:2,duas:2,two:2,tres:3,three:3,quatro:4,quarto:4,four:4,cinco:5,five:5,seis:6,six:6,sete:7,seven:7,oito:8,eight:8};
+const gdNorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function gdLev(a,b){const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const gdOne=new Map(),gdTwo=new Map();
+GD_SEC.forEach(([k,,one,two])=>{one.forEach(w=>gdOne.set(w,k));two.forEach(w=>gdTwo.set(w,k))});
+function gdSec1(w){
+  if(gdOne.has(w))return gdOne.get(w);
+  if(w.length<5)return null;
+  const tol=w.length>=8?2:1;let best=null,bd=9;
+  for(const [v,k] of gdOne)if(v.length>=5){const d=gdLev(w,v);if(d<=tol&&d<bd){bd=d;best=k}}
+  return best;
+}
+function gdSec2(a,b){
+  const j=a+' '+b;if(gdTwo.has(j))return gdTwo.get(j);
+  const z=a+b;let best=null,bd=9;
+  for(const [v,k] of gdTwo){const d=gdLev(z,v.replace(' ',''));if(d<=1&&d<bd){bd=d;best=k}}
+  return best;
+}
+function gdNum(w){
+  if(/^[1-8]$/.test(w))return +w;
+  if(GD_NUM[w])return GD_NUM[w];
+  if(w.length<5)return 0;
+  for(const v in GD_NUM)if(v.length>=5&&gdLev(w,v)<=1)return GD_NUM[v];
+  return 0;
+}
+// palavras {text,s,e} -> unidades normalizadas
+function gdTokens(words){
+  const out=[];
+  for(const w of words){
+    const parts=gdNorm(w.text).split(' ').filter(Boolean);if(!parts.length)continue;
+    const exp=[];for(const p of parts){if(/^[1-8]{2,8}$/.test(p))exp.push(...p.split(''));else exp.push(p)}
+    const s=w.s,e=Math.max(w.e==null?s:w.e,s+.05),d=(e-s)/exp.length;
+    exp.forEach((p,i)=>out.push({w:p,s:s+i*d,e:s+(i+1)*d}));
+  }
+  return out;
+}
+function gdEvents(tok){
+  const ev=[];
+  for(let i=0;i<tok.length;i++){
+    const a=tok[i],b=tok[i+1];
+    if(b){const k=gdSec2(a.w,b.w);if(k){ev.push({t:'sec',k,w:a.w+' '+b.w,s:a.s,e:b.e});i++;continue}}
+    const k=gdSec1(a.w);
+    if(k){ev.push({t:'sec',k,w:a.w,s:a.s,e:a.e});continue}
+    const n=gdNum(a.w);
+    if(n)ev.push({t:'num',n,s:a.s,e:a.e});
+  }
+  return ev;
+}
+const gdName=Object.fromEntries(GD_SEC.map(x=>[x[0],x[1]]));
+// primeira linha de compasso a partir de t (G = {off,d,n})
+const gdBar=(G,t)=>{const bar=G.d*G.n;return Math.max(0,G.off+Math.ceil((t-G.off)/bar-1e-6)*bar)};
+function gdGrid(s){
+  const bpm=+s.bpm;if(!(bpm>=20))return null;
+  const [a,b]=String(s.sig||'4/4').split('/').map(Number),comp=b===8&&a>=6&&a%3===0,r=s.ref||'dot';
+  return{d:comp?(r==='eighth'?180:r==='quarter'?90:60)/bpm:60/bpm,n:comp?a/3:a,off:+s.offset||0};
+}
+const gdMed=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+/* Lê o que a voz disse e devolve as seções.
+   Cada seção começa no primeiro compasso depois da contagem (1-2-3-4) que vem logo após o nome. */
+function gdParse(words,G,opt){
+  opt=opt||{};
+  const ev=gdEvents(gdTokens(words)),secs=[],orphans=[];
+  const snap=t=>{let b=t,bd=.3;for(const o of opt.onsets||[]){const d=Math.abs(o-t);if(d<bd){bd=d;b=o}}return b};
+  for(let i=1;i<ev.length;i++){ // "Refrão final", "Última vez"
+    const x=ev[i],p=ev[i-1];
+    if(x.t==='sec'&&x.k==='final'&&x.w==='final'&&p.t==='sec'&&p.k!=='final'&&p.k!=='last'&&x.s-p.e<1.2){p.mod='final';ev.splice(i,1);i--}
+  }
+  const maxName=Math.max(8,G?G.d*G.n*3:8);
+  const used=new Set();
+  for(let i=0;i<ev.length;i++){
+    const x=ev[i];if(x.t!=='sec')continue;
+    const nums=[];let j=i+1;
+    while(j<ev.length&&ev[j].t==='num'){
+      const prev=nums.length?nums[nums.length-1].e:x.e;
+      if(ev[j].s-prev>(nums.length?2.6:maxName))break;
+      nums.push(ev[j]);j++;
+    }
+    nums.forEach(n=>used.add(n));
+    if(x.k==='last'){if(ev[j]&&ev[j].t==='sec'&&ev[j].s-x.e<1.5)ev[j].mod='last';continue}
+    const ns=nums.map(n=>n.n);
+    let r=ns.length; // início da maior cauda crescente 1,2,3… (ou parcial, como 3,4)
+    while(r>0&&(r===ns.length||ns[r-1]+1===ns[r]))r--;
+    let run=nums.slice(r),pre=ns.slice(0,r);
+    if(run.length<2){run=[];pre=ns.slice(0,1)}
+    const suf=pre.length===1?pre[0]:0;
+    let t,how,words2=[x.w,...nums.map(n=>n.n)].join(' ');
+    if(run.length){
+      const starts=run.map(n=>snap(n.s)),tl=starts[starts.length-1];
+      const sp=starts.length>1?gdMed(starts.slice(1).map((v,q)=>v-starts[q])):0;
+      const step=sp>.15?sp:(G?G.d:.5);
+      let B=tl+step;
+      if(G){const cand=gdBar(G,tl+.3*Math.min(G.d,step));if(Math.abs(cand-B)<=.5*step+1e-6)B=cand}
+      t=B;how='contagem '+run.map(n=>n.n).join('-');
+    }else{
+      t=G?gdBar(G,x.e+.05):x.e+.3;how='depois do nome';
+    }
+    secs.push({k:x.k,mod:x.mod||'',suf,t,how,said:words2,at:x.s});
+  }
+  ev.forEach(e=>{if(e.t==='num'&&!used.has(e))orphans.push(e)});
+  secs.sort((a,b)=>a.t-b.t);
+  const out=[];for(const s of secs){const l=out[out.length-1];if(l&&s.t-l.t<.3)continue;out.push(s)}
+  const nv=out.filter(s=>s.k==='verso'),numbered=nv.some(s=>s.suf);
+  let c=0;
+  out.forEach(s=>{
+    let n=gdName[s.k]||s.k;
+    if(s.k==='verso'&&!s.suf&&nv.length>1&&!numbered)s.suf=++c;
+    if(s.suf)n+=' '+s.suf;
+    if(s.mod==='final')n+=' final';else if(s.mod==='last')n+=' (última vez)';
+    s.name=n;
+  });
+  return{secs:out,orphans:orphans.length};
+}
+// voz na faixa: trechos com som acima do ruído de fundo
+function gdVad(x,sr){
+  const H=Math.round(sr*.01),n=Math.floor(x.length/H),db=new Float32Array(n);
+  for(let i=0;i<n;i++){let a=0;const o=i*H;for(let j=0;j<H;j++){const v=x[o+j];a+=v*v}db[i]=10*Math.log10(a/H+1e-12)}
+  const so=Float32Array.from(db).sort(),pc=p=>so[Math.min(n-1,Math.floor(p*n))];
+  const hi=pc(.985),lo=pc(.1),thr=Math.max(hi-30,lo+10,-75);
+  if(!(hi>-70))return{segs:[],onsets:[],thr,hi};
+  const raw=[];let st=-1,last=-1;
+  for(let i=0;i<n;i++){
+    if(db[i]>thr){if(st<0)st=i;last=i}
+    else if(st>=0&&i-last>9){raw.push([st,last+1]);st=-1}
+  }
+  if(st>=0)raw.push([st,last+1]);
+  const segs=raw.filter(r=>r[1]-r[0]>=6).map(r=>({s:r[0]*.01,e:r[1]*.01}));
+  return{segs,onsets:segs.map(s=>s.s),thr,hi};
+}
+function gdCluster(segs,gap,maxLen){
+  const c=[];
+  for(const s of segs){const l=c[c.length-1];if(l&&s.s-l.e<gap&&s.e-l.s<=maxLen)l.e=s.e;else c.push({s:s.s,e:s.e})}
+  return c;
+}
+// junta vários trechos numa janela de até ~28 s (o Whisper lê 30 s por vez), com silêncio entre eles
+function gdPack(x,sr,clusters,o){
+  o=Object.assign({pad:.15,gap:1,max:28},o||{});
+  const wins=[];let cur=null;
+  for(const c of clusters){
+    const s0=Math.max(0,c.s-o.pad),e0=Math.min(x.length/sr,c.e+o.pad),L=e0-s0;
+    if(!cur||cur.len+o.gap+L>o.max){cur={items:[],len:.3};wins.push(cur)}
+    cur.items.push({s0,e0,p0:cur.len});cur.len+=L+o.gap;
+  }
+  return wins.map(w=>{
+    const a=new Float32Array(Math.ceil(w.len*sr)+Math.round(sr*.5));
+    for(const it of w.items)a.set(x.subarray(Math.floor(it.s0*sr),Math.floor(it.e0*sr)),Math.floor(it.p0*sr));
+    let m=0;for(let i=0;i<a.length;i++){const v=Math.abs(a[i]);if(v>m)m=v}
+    if(m>1e-6){const g=.9/m;for(let i=0;i<a.length;i++)a[i]*=g}
+    return{audio:a,items:w.items,len:w.len};
+  });
+}
+function gdBack(win,w){
+  let it=win.items[0];for(const q of win.items)if(q.p0-.5<=w.s)it=q;
+  const s=it.s0+(w.s-it.p0);return{text:w.text,s,e:s+Math.max(0,(w.e==null?w.s:w.e)-w.s)};
+}
+async function gdMono(t){
+  const b=t.orig||t.buffer,sr=16000,oc=new OfflineAudioContext(1,Math.max(1,Math.ceil(b.duration*sr)),sr),s=oc.createBufferSource();
+  s.buffer=b;s.connect(oc.destination);s.start();
+  return (await oc.startRendering()).getChannelData(0);
+}
+const gdFind=()=>tracks.find(t=>/(^|[^a-z0-9])(cue|cues|guide|guia|guias)([^a-z0-9]|$)/i.test(t.name))||tracks.find(t=>t.type==='cues');
+
+// modelo de voz: baixa uma vez e guarda no aparelho (IndexedDB)
+const gdCache=(()=>{
+  let db=null;
+  const open=()=>db||(db=new Promise((res,rej)=>{const r=indexedDB.open('ml-voz',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const run=(mode,f)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('f',mode),q=f(t.objectStore('f'));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)}));
+  const key=r=>typeof r==='string'?r:r.url;
+  return{
+    async match(r){const v=await run('readonly',s=>s.get(key(r)));return v?new Response(v.b,{headers:v.h}):undefined},
+    async put(r,resp,prog){
+      const total=+resp.headers.get('content-length')||0,parts=[];let n=0,last=0;
+      if(resp.body){
+        const rd=resp.body.getReader();
+        for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(prog&&Date.now()-last>150){last=Date.now();prog({progress:total?n/total*100:0,loaded:n,total})}}
+      }else{const b=new Uint8Array(await resp.arrayBuffer());parts.push(b);n=b.length}
+      if(prog)prog({progress:100,loaded:n,total:n});
+      const h={};resp.headers.forEach((v,k)=>{h[k]=v});
+      await run('readwrite',s=>s.put({b:new Blob(parts),h},key(r)));
+    }
+  };
+})();
+let gdAsr=null;
+function gdWords(r,coarse){
+  const out=[];
+  for(const c of (r&&r.chunks)||[]){
+    const ts=c.timestamp||[0,0],s=ts[0]==null?0:ts[0],e=ts[1]==null?s+.5:ts[1];
+    if(!coarse){out.push({text:c.text,s,e});continue}
+    const ws=String(c.text).split(/\s+/).filter(Boolean),d=(e-s)/Math.max(1,ws.length);
+    ws.forEach((w,i)=>out.push({text:w,s:s+i*d,e:s+(i+1)*d}));
+  }
+  return out;
+}
+async function gdLoad(key,prog){
+  if(window._guideAsr)return window._guideAsr;
+  if(gdAsr&&gdAsr.key===key)return gdAsr.run;
+  const T=await import(window._guideCdn||GD_CDN);
+  const E=T.env;E.allowLocalModels=false;E.allowRemoteModels=true;E.useBrowserCache=false;E.useCustomCache=true;E.customCache=gdCache;
+  if(window._guideHost)E.remoteHost=window._guideHost;
+  const ox=E.backends.onnx;ox.wasm.numThreads=1;ox.wasm.proxy=false;
+  const v=ox.versions&&ox.versions.web,base=window._guideOrt||(v?'https://cdn.jsdelivr.net/npm/onnxruntime-web@'+v+'/dist/':'');
+  if(base)ox.wasm.wasmPaths={mjs:base+'ort-wasm-simd-threaded.mjs',wasm:base+'ort-wasm-simd-threaded.wasm'};
+  let pipe=null,err=null;
+  for(const repo of GD_MODELS[key].repos){
+    try{pipe=await T.pipeline('automatic-speech-recognition',repo,{device:'wasm',dtype:'q8',progress_callback:prog});break}catch(e){err=e}
+  }
+  if(!pipe)throw err||new Error('modelo indisponível');
+  const run=async(audio,lang)=>{
+    const o={return_timestamps:'word',chunk_length_s:30,task:'transcribe'};if(lang&&lang!=='auto')o.language=lang;
+    try{return gdWords(await pipe(audio,o))}
+    catch(e){if(!/timestamp|alignment/i.test(String(e&&e.message)))throw e;return gdWords(await pipe(audio,Object.assign({},o,{return_timestamps:true})),true)}
+  };
+  gdAsr={key,run};return run;
+}
+
+// tela: caixa "Voz da faixa Guia" em Cadastro > Leitura automática
+saved.guide=Object.assign({auto:true,model:'base',lang:'auto',ready:{}},saved.guide||{});
+const GS=saved.guide;
+const gdBox=mk('div');gdBox.id='guidebox';
+gdBox.innerHTML='<h3>Voz da faixa Guia</h3><p id="gdsay"><small></small></p><progress id="gdbar" max="100" value="0" hidden></progress>'+
+  '<div class="row"><button type="button" id="gdrun">Ler faixa Guia</button><button type="button" id="gdstop" hidden>Cancelar</button></div>'+
+  '<div id="gdask" hidden><div class="row"><button type="button" id="gdyes">Baixar e ler agora</button><button type="button" id="gdno">Agora não</button></div></div>'+
+  '<div class="row"><label><input type="checkbox" id="gdauto"> Ler a voz da faixa Guia ao importar uma música</label></div>'+
+  '<div class="row"><label for="gdmodel">Precisão</label><select id="gdmodel"></select><label for="gdlang">Idioma da voz</label><select id="gdlang"><option value="auto">Automático</option><option value="portuguese">Português</option><option value="english">Inglês</option></select></div>'+
+  '<details id="gdlog" hidden><summary>O que a voz disse</summary><pre id="gdtxt"></pre></details>'+
+  '<small>Procura uma faixa chamada Guia, Guide ou Cue, entende o nome de cada parte (Verso, Refrão, Ponte…) e marca a seção no primeiro compasso depois da contagem. O modelo de voz é baixado uma vez e depois funciona sem internet.</small>';
+const gdStyle=mk('style');gdStyle.textContent='#guidebox{margin-top:14px;padding-top:10px;border-top:1px solid #ffffff22}#guidebox h3{margin:0 0 6px;font-size:1rem}#guidebox progress{width:100%;height:8px;margin:4px 0}#guidebox pre{white-space:pre-wrap;font-size:.8rem;max-height:240px;overflow:auto;margin:6px 0}#guidebox .row{margin:6px 0;flex-wrap:wrap;gap:8px;align-items:center}';
+document.head.append(gdStyle);
+$('anaout').after(gdBox);
+Object.entries(GD_MODELS).forEach(([k,m])=>$('gdmodel').add(new Option(m.n+' (~'+m.mb+' MB)',k)));
+$('gdmodel').value=GD_MODELS[GS.model]?GS.model:'base';$('gdlang').value=GS.lang;$('gdauto').checked=GS.auto!==false;
+$('gdmodel').onchange=()=>{GS.model=$('gdmodel').value;save()};$('gdlang').onchange=()=>{GS.lang=$('gdlang').value;save()};$('gdauto').onchange=()=>{GS.auto=$('gdauto').checked;save()};
+const gdSay=t=>{$('gdsay').firstChild.textContent=t};
+const gdTick=()=>new Promise(r=>setTimeout(r));
+const gdT=s=>Math.floor(s/60)+':'+(s%60<10?'0':'')+(Math.round(s%60*10)/10).toFixed(1);
+let gdBusy=false,gdCancel=false;
+function gdUi(run){$('gdrun').disabled=run;$('gdstop').hidden=!run;$('gdbar').hidden=!run;$('gdask').hidden=true}
+async function guideRun(auto){
+  if(gdBusy)return;
+  const song=cur;if(!song||!tracks.length)return;
+  const gt=gdFind();
+  if(!gt){if(!auto)gdSay('Nenhuma faixa chamada Guia, Guide ou Cue nesta música. Renomeie a faixa e tente de novo.');return}
+  const key=GD_MODELS[GS.model]?GS.model:'base',M=GD_MODELS[key];
+  if(auto&&!GS.ready[key]&&!window._guideAsr){
+    gdSay('Achei a faixa “'+gt.name+'”. Para marcar as seções pela voz, o app baixa uma vez um modelo de reconhecimento de voz (cerca de '+M.mb+' MB), com internet. Depois ele fica guardado e funciona sem internet.');
+    $('gdask').hidden=false;return;
+  }
+  gdBusy=true;gdCancel=false;gdUi(true);$('gdbar').value=0;$('gdlog').hidden=true;
+  try{
+    gdSay('Preparando o áudio da faixa “'+gt.name+'”…');await gdTick();
+    const x=await gdMono(gt),v=gdVad(x,16000);
+    if(!v.segs.length){gdSay('A faixa “'+gt.name+'” não tem voz audível. Nada foi alterado.');return}
+    const wins=gdPack(x,16000,gdCluster(v.segs,1.6,24));
+    const F={};
+    const run=await gdLoad(key,p=>{
+      if(p&&p.status==='progress'&&p.file){F[p.file]=p.loaded||0;let t=0;for(const k in F)t+=F[k];t/=1048576;$('gdbar').value=Math.min(99,t/M.mb*100);gdSay('Baixando o modelo de voz… '+t.toFixed(0)+' de cerca de '+M.mb+' MB')}
+      else if(p&&p.status==='ready')gdSay('Preparando o modelo de voz…');
+    });
+    GS.ready[key]=true;save();
+    const words=[];
+    for(let i=0;i<wins.length;i++){
+      if(gdCancel)throw 'cancel';
+      $('gdbar').value=i/wins.length*100;gdSay('Lendo a voz… trecho '+(i+1)+' de '+wins.length);await gdTick();
+      for(const w of await run(wins[i].audio,GS.lang))words.push(gdBack(wins[i],w));
+    }
+    if(cur!==song)throw 'trocou';
+    words.sort((a,b)=>a.s-b.s);
+    const G=gdGrid(song),r=gdParse(words,G,{onsets:v.onsets});
+    const said=words.map(w=>w.text.trim()).join(' ');
+    let msg;
+    if(r.secs.length>=2){
+      const ms=r.secs.map(s=>({t:Math.round(s.t*100)/100,name:s.name,text:''}));
+      if(!r.secs.some(s=>s.k==='intro')&&G){const bar=G.d*G.n;if(ms[0].t-G.off>=bar*.9)ms.unshift({t:Math.round(G.off*100)/100,name:'Intro',text:''})}
+      song.markers=ms;saveSong();showInfo();drawMarks();
+      msg=ms.length+' seções marcadas pela voz da faixa “'+gt.name+'”. Confira e ajuste na tela Ao vivo.';
+      $('gdtxt').textContent=ms.map(m=>gdT(m.t)+'  '+m.name).join('\n')+'\n\nO que a voz disse:\n'+said;
+    }else{
+      msg=r.secs.length?'A voz trouxe só uma seção; mantive os markers da leitura pela música.':'Não reconheci nomes de partes na voz da faixa; mantive os markers da leitura pela música.';
+      $('gdtxt').textContent='O que a voz disse:\n'+(said||'(nada reconhecido)');
+    }
+    gdSay(msg);$('gdlog').hidden=false;$('gdbar').value=100;
+  }catch(e){
+    if(e==='cancel')gdSay('Leitura da voz cancelada.');
+    else if(e==='trocou')gdSay('Leitura da voz cancelada: você trocou de música.');
+    else{console.error(e);gdSay('Não consegui ler a voz da faixa: '+String((e&&e.message)||e).slice(0,160)+(navigator.onLine?'':' (sem internet; o modelo precisa ser baixado uma vez)'))}
+  }finally{gdBusy=false;gdUi(false)}
+}
+function guideAfter(){if(GS.auto!==false&&gdFind())guideRun(true);else if(!gdFind())gdSay('Dica: nomeie uma faixa como Guia, Guide ou Cue e o app marca as seções pela voz.')}
+$('gdrun').onclick=()=>guideRun(false);
+$('gdstop').onclick=()=>{gdCancel=true;gdSay('Cancelando…')};
+$('gdyes').onclick=()=>{GS.ready[GD_MODELS[GS.model]?GS.model:'base']=true;save();guideRun(false)};
+$('gdno').onclick=()=>{$('gdask').hidden=true;gdSay('Tudo certo. Para ler a voz depois, toque em Ler faixa Guia.')};
 
 // A\u00e7\u00f5es, atalhos de teclado e MIDI
 const gset=(inp,g)=>{inp.value=g;inp.dispatchEvent(new Event('input'));inp.dispatchEvent(new Event('sync'))};
@@ -1219,7 +1525,7 @@ const rem=mk('section');rem.id='rem';rem.innerHTML='<h2>Controle remoto (iPhone)
 
 // ===== v7.8: atualiza\u00e7\u00e3o remota e novidades =====
 const ML_VERSION='7.9.8';
-const CHANGELOG=/*CHANGELOG*/[{"v": "7.9.8", "d": "2026-12-27", "t": ["Voltou a ligação com o Master Bounce: as músicas exportadas por ele entram sozinhas no banco, com BPM, compasso e partes.", "A versão anterior tinha saído sem essa ligação."]},{"v": "7.9.7", "d": "2026-12-27", "t": ["Nova saída ASIO no app para Windows (experimental): em Configurações > Saídas de áudio, escolha o motor ASIO, o driver da interface e o tamanho do buffer. Todas as saídas do driver aparecem para Click, Cues, Multitrack, Pads e LTC.", "Se o driver parar, o app volta sozinho ao áudio padrão do Windows."]},{"v": "7.9.6", "d": "2026-12-27", "t": ["O Master Live agora também tem versão para Windows 10 e 11, com instalador próprio.", "Os textos do app foram ajustados para valer em Mac e Windows (controle remoto, busca de fotos e atualização automática)."]},{"v": "7.9.5", "d": "2026-12-23", "t": ["Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.", "O painel do Master ganhou mais espaço na tela Ao vivo."]},{"v": "7.9.4", "d": "2026-12-23", "t": ["Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.", "Cards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.", "O remote agora também é atualizado automaticamente, junto com o app."]},{"v":"7.9.3","d":"2026-12-23","t":["Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).","O traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas."]},{"v":"7.9.2","d":"2026-12-23","t":["VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.","Cores dos faders: Master em roxo e faixas em vermelho."]},{"v":"7.9.1","d":"2026-12-23","t":["Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.","VUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas."]},{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
+const CHANGELOG=/*CHANGELOG*/[{"v": "7.9.8", "d": "2026-12-30", "t": ["Seções pela voz da faixa Guia: se a música tem uma faixa chamada Guia, Guide ou Cue, o app lê o que a voz fala, reconhece o nome de cada parte (Verso, Refrão, Ponte…) e marca a seção no primeiro compasso depois da contagem.", "Em Cadastro > Leitura automática, ajuste a precisão, o idioma e se a leitura roda sozinha ao importar. O modelo de voz é baixado uma vez, com internet, e depois funciona sem internet."]},{"v": "7.9.7", "d": "2026-12-27", "t": ["Nova saída ASIO no app para Windows (experimental): em Configurações > Saídas de áudio, escolha o motor ASIO, o driver da interface e o tamanho do buffer. Todas as saídas do driver aparecem para Click, Cues, Multitrack, Pads e LTC.", "Se o driver parar, o app volta sozinho ao áudio padrão do Windows."]},{"v": "7.9.6", "d": "2026-12-27", "t": ["O Master Live agora também tem versão para Windows 10 e 11, com instalador próprio.", "Os textos do app foram ajustados para valer em Mac e Windows (controle remoto, busca de fotos e atualização automática)."]},{"v": "7.9.5", "d": "2026-12-23", "t": ["Os quatro botões do mixer (alternar faixas e saídas, metrônomo, repetir seção e repetir música) foram para a barra superior, ao lado de Editar.", "O painel do Master ganhou mais espaço na tela Ao vivo."]},{"v": "7.9.4", "d": "2026-12-23", "t": ["Novo design do controle remoto do iPhone, igual ao do app: fundo grafite, destaque verde, fonte Chakra Petch e ícones de traço fino.", "Cards das partes coloridos como no app, e mixer com faders prateados estilo mesa (Master roxo, faixas vermelhas) com escala em dB.", "O remote agora também é atualizado automaticamente, junto com o app."]},{"v":"7.9.3","d":"2026-12-23","t":["Novo design dos faders, inspirado em controladoras de mesa: fenda fina com parafusos, knob prateado com nervuras e escala em dB ao lado (12, 6, 0, 5, 10, 20, 30, 40, ∞).","O traço colorido no centro do knob continua: roxo no Master e vermelho nas faixas."]},{"v":"7.9.2","d":"2026-12-23","t":["VUs recalibrados: a barra mostra o nível médio do som e só chega ao vermelho em sinal realmente alto; o traço branco marca o pico. Corrigido o vermelho constante da versão 7.9.1.","Cores dos faders: Master em roxo e faixas em vermelho."]},{"v":"7.9.1","d":"2026-12-23","t":["Mais fluidez com a foto em blur: removido o efeito de vidro que pesava a tela, e a foto agora é preparada uma única vez. A leitura dos VUs acompanha o áudio em tempo real, sem travar.","VUs mais leves: animados pela placa de vídeo, e telas escondidas não são mais redesenhadas."]},{"v":"7.9.0","d":"2026-12-23","t":["Cart\u00f5es das m\u00fasicas em uma coluna vertical \u00e0 esquerda, com rolagem quando o setlist \u00e9 grande.","Barra superior mais minimalista: \u00edcones de tra\u00e7o fino, sem caixas e sem molduras."]},{"v":"7.8.0","d":"2026-12-23","t":["Atualiza\u00e7\u00e3o autom\u00e1tica: quando existe uma vers\u00e3o nova, o app avisa e voc\u00ea toca em Baixar e instalar. Ele baixa, reinicia sozinho e abre j\u00e1 na vers\u00e3o nova. Se uma m\u00fasica estiver tocando, espera ela parar.","Tela de novidades: ao abrir uma vers\u00e3o nova, o app mostra o que mudou. Para rever depois, use Menu > Novidades.","Configura\u00e7\u00f5es > Atualiza\u00e7\u00f5es: endere\u00e7o do servidor, verifica\u00e7\u00e3o autom\u00e1tica e o bot\u00e3o Verificar agora.","Corrigido: textos sobrepostos em Configura\u00e7\u00f5es > Pads: WAV por nota."]},{"v":"7.7.2","d":"2026-12-22","t":["Os medidores VU voltaram a se mover em todas as faixas, nas sa\u00eddas e no master.","Desligar o loop de uma parte cancela a repeti\u00e7\u00e3o j\u00e1 programada: a m\u00fasica segue em frente.","Bot\u00e3o dos faders maior."]},{"v":"7.7.1","d":"2026-12-22","t":["Com a m\u00fasica tocando, a foto dela em blur substitui o fundo preto."]},{"v":"7.7.0","d":"2026-12-22","t":["Menus e se\u00e7\u00f5es s\u00f3 fecham no bot\u00e3o X.","Renomear uma se\u00e7\u00e3o direto no bot\u00e3o: duplo clique, ou segurar o dedo.","Cadastro e Configura\u00e7\u00f5es no mesmo visual da tela Ao vivo.","Barra de transporte menor e minimalista, \u00edcone de metr\u00f4nomo no bot\u00e3o METR\u00d4 e faders mais finos.","Medidor VU do master corrigido. A voz guia foi removida."]}]/*END*/;
 (()=>{
   const css=document.createElement('style');css.textContent=`
 #nov{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;background:#000b;backdrop-filter:blur(5px)}
@@ -1981,55 +2287,6 @@ function tick(){let on=false,img='';
   const had=document.body.classList.contains('cvon');if(had!==on)document.body.classList.toggle('cvon',on)}
 setInterval(tick,300);tick();
 })();</script>
-<script>
-// ===== v7.9.7: recebe as m\u00fasicas do Master Bounce direto no banco =====
-(()=>{
-  const URL0=window.MB_INBOX||'http://127.0.0.1:47811/songs';let on=false;
-  const get=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r};
-  // grava a m\u00fasica; se ela j\u00e1 veio antes do mesmo projeto, atualiza as faixas e mant\u00e9m os ajustes feitos aqui
-  async function store(m,blobs){
-    let s=m.source&&songs.find(x=>x.bounce===m.source);const fresh=!s,old=s?s.tracks:[],novo=[];
-    try{for(let i=0;i<m.tracks.length;i++){const id=uid()+i;await put('files',{id,blob:blobs[i]});novo.push(id)}}
-    catch(e){for(const id of novo)await del('files',id).catch(()=>{});throw new Error('disco')}
-    while(playing&&cur===s&&s)await new Promise(r=>setTimeout(r,1000));
-    const tr=m.tracks.map((t,i)=>{const o=old.find(x=>x.name===t.name);return{id:novo[i],name:String(t.name),type:o?o.type:['mt','click','cues'].includes(t.type)?t.type:'mt',vol:o?o.vol:1,mute:o?!!o.mute:false}});
-    const same=s&&Math.abs((s.dur||0)-m.dur)<.05,keepMk=same&&s.markers&&s.markers.length?s.markers:null;
-    if(fresh)s={id:uid(),title:m.title,artist:'',composer:'',key:'',bpm:'',sig:'4/4',notes:'',bounce:m.source||undefined};
-    const mine=fresh?null:{title:s.title,artist:s.artist,key:s.key,bpm:s.bpm,sig:s.sig,offset:s.offset,ref:s.ref};
-    s.tracks=tr;s.dur=m.dur;delete s.lufs;
-    const full=fromPack(s,m);
-    if(mine){for(const k in mine)if(mine[k]&&(same||k==='title'||k==='artist'||k==='key'))s[k]=mine[k]}
-    if(keepMk)s.markers=keepMk;else if(!fresh&&!full)delete s.markers;
-    if(!(s.bpm&&s.markers&&s.markers.length))s.ler=true;else delete s.ler;
-    cache.delete(s.id);await put('songs',s);if(fresh)songs.push(s);
-    for(const t of old)await del('files',t.id).catch(()=>{});
-    draw();if(!s.cover)findCover(s).then(()=>draw());
-    if(!playing&&(cur===s||!cur))await openSong(s);
-    return fresh;
-  }
-  // sem BPM ou partes: l\u00ea do \u00e1udio na primeira vez que a m\u00fasica abre parada
-  setInterval(()=>{if(!cur||!cur.ler||playing||!tracks.length||tracks[0].id!==(cur.tracks[0]||{}).id)return;const s=cur,b={bpm:s.bpm,sig:s.sig,offset:s.offset,ref:s.ref},mk=s.markers;delete s.ler;
-    analyze().then(()=>{if(b.bpm)Object.assign(s,b);if(mk&&mk.length)s.markers=mk;put('songs',s).catch(warn);if(cur===s){showInfo();drawMarks()}}).catch(()=>{})},1500);
-  async function look(){
-    if(on||playing)return;on=true;
-    try{
-      let l;try{l=await(await get(URL0,{cache:'no-store'})).json()}catch(e){return}
-      for(const x of l){
-        if(playing)break;
-        try{
-          const u=URL0+'/'+x.id;$('msg').textContent=`Recebendo ${x.title} do Master Bounce\u2026`;
-          const m=await(await get(u)).json();if(m.format!=='masterlive-song'||!Array.isArray(m.tracks)||!m.tracks.length||!(m.dur>0))throw new Error('formato');
-          const b=[];for(let i=0;i<m.tracks.length;i++)b.push(await(await get(u+'/'+i)).blob());
-          const fresh=await store(m,b);await get(u+'/done',{method:'POST'});
-          $('msg').textContent=`${m.title} ${fresh?'entrou no banco de m\u00fasicas':'foi atualizada'} pelo Master Bounce.`;
-        }catch(e){$('msg').textContent=e.message==='disco'?`N\u00e3o consegui guardar ${x.title}: falta espa\u00e7o no disco.`:`N\u00e3o consegui receber ${x.title} do Master Bounce. Vou tentar de novo.`;break}
-      }
-    }finally{on=false}
-  }
-  if(window.remote)setInterval(look,3000);
-  window.MBInbox={look,store};
-})();
-</script>
 <script>(function(){
 var sp=document.getElementById('splash');if(!sp)return;
 

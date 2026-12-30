@@ -1,9 +1,9 @@
 {
  "version": "7.9.8",
  "shell": 1,
- "notes": "Voltou a ligação com o Master Bounce: as músicas exportadas por ele entram sozinhas no banco, com BPM, compasso e partes.\nA versão anterior tinha saído sem essa ligação.",
+ "notes": "Seções pela voz da faixa Guia: se a música tem uma faixa chamada Guia, Guide ou Cue, o app lê o que a voz fala, reconhece o nome de cada parte (Verso, Refrão, Ponte…) e marca a seção no primeiro compasso depois da contagem.\nEm Cadastro > Leitura automática, ajuste a precisão, o idioma e se a leitura roda sozinha ao importar. O modelo de voz é baixado uma vez, com internet, e depois funciona sem internet.",
  "files": {
-  "index.html": "4580bb4ef60245303b7609bd597d22a665782565dc2523a1426ef0cc0248eb86",
+  "index.html": "7fc6e12c6e90f7138108ad87b9b5563020e0fc2eef3e342a1e93d11f4271fce4",
   "remote.html": "56e86b95a2d3f8f419f7c813e77e2c631d3c55b0982d403fa98fc3a48caf3c9d"
  }
 }
